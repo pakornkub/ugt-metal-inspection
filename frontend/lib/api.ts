@@ -3,7 +3,9 @@ function getApiBase(): string {
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "");
   }
-  return "";
+  // basePath is NOT auto-prefixed on fetch()/<img> URLs — without it prod calls
+  // /api/* at the domain root, which nginx doesn't route to this app.
+  return process.env.NEXT_PUBLIC_BASE_PATH || "";
 }
 
 const API_BASE = getApiBase();
