@@ -32,7 +32,7 @@ pipeline {
     environment {
         CI                  = 'true'
         SKIP_ENV_VALIDATION = '1'
-        // NOTIFY_EMAIL and SMTP_FROM must be set in
+        // NOTIFY_EMAIL and NOTIFY_FROM must be set in
         // Manage Jenkins → System → Global properties → Environment variables
     }
 
@@ -335,7 +335,7 @@ EOF
                     <p><a href="${env.BUILD_URL}">View Build Details</a></p>
                 """,
                 to: "${NOTIFY_EMAIL}",
-                from: "Jenkins CI <${env.SMTP_FROM}>",
+                from: "Jenkins CI <${env.NOTIFY_FROM}>",
                 mimeType: 'text/html'
             )
         }
@@ -352,7 +352,7 @@ EOF
                     <p><a href="${env.BUILD_URL}">View Build Details</a></p>
                 """,
                 to: "${NOTIFY_EMAIL}",
-                from: "Jenkins CI <${env.SMTP_FROM}>",
+                from: "Jenkins CI <${env.NOTIFY_FROM}>",
                 mimeType: 'text/html'
             )
         }
@@ -369,7 +369,7 @@ EOF
                     <p><a href="${env.BUILD_URL}">View Build Details</a></p>
                 """,
                 to: "${NOTIFY_EMAIL}",
-                from: "Jenkins CI <${env.SMTP_FROM}>",
+                from: "Jenkins CI <${env.NOTIFY_FROM}>",
                 mimeType: 'text/html'
             )
         }
@@ -386,7 +386,7 @@ EOF
                     <p><a href="${env.BUILD_URL}">View Build Details</a></p>
                 """,
                 to: "${NOTIFY_EMAIL}",
-                from: "Jenkins CI <${env.SMTP_FROM}>",
+                from: "Jenkins CI <${env.NOTIFY_FROM}>",
                 mimeType: 'text/html'
             )
         }
