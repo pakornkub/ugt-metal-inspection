@@ -62,12 +62,14 @@ export default function AngleCapture({ angle, data, onUpdate }: AngleCaptureProp
         processing: false,
       });
       if (response.result === "NO_DETECTION") {
-        setError("ไม่พบกล่องในภาพ กรุณาถ่ายใหม่");
+        setError(
+          "AI ไม่พบกลอนล็อกในภาพ — ถ่ายให้ใกล้และชัดขึ้น เห็นกลอนอยู่กลางภาพ แสงพอ แล้วถ่ายใหม่"
+        );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Prediction failed");
-      URL.revokeObjectURL(previewUrl);
-      onUpdate(angle, { processing: false, previewUrl: null, result: null, path: "" });
+      setError(err instanceof Error ? err.message : "ตรวจภาพไม่สำเร็จ กรุณาลองใหม่");
+      // keep the captured photo visible so the user can see the shot was taken
+      onUpdate(angle, { processing: false, result: null, path: "" });
     }
   }
 

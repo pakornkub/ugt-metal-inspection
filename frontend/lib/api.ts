@@ -3,7 +3,9 @@ function getApiBase(): string {
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "");
   }
-  return "";
+  // basePath is NOT auto-prefixed on fetch()/<img> URLs — without it prod calls
+  // /api/* at the domain root, which nginx doesn't route to this app.
+  return process.env.NEXT_PUBLIC_BASE_PATH || "";
 }
 
 const API_BASE = getApiBase();
@@ -43,19 +45,34 @@ export async function fetchBoxTypes(): Promise<BoxType[]> {
   return res.json();
 }
 
+async function predictErrorMessage(res: Response): Promise<string> {
+  const code = `(รหัส ${res.status})`;
+  if (res.status === 413) return `ไฟล์ภาพใหญ่เกินไป ลองถ่ายใหม่หรือลดขนาดภาพ ${code}`;
+  if (res.status === 404 || res.status === 502 || res.status === 503 || res.status === 504) {
+    return `เชื่อมต่อระบบตรวจสอบไม่ได้ กรุณาลองใหม่ หากยังไม่ได้แจ้งผู้ดูแลระบบ ${code}`;
+  }
+  const err = await res.json().catch(() => ({}));
+  if (typeof err.error === "string" && /too large/i.test(err.error)) {
+    return `ไฟล์ภาพใหญ่เกิน 10MB ลองถ่ายใหม่ ${code}`;
+  }
+  return `ระบบ AI ตรวจภาพไม่สำเร็จ กรุณาลองใหม่ หากยังไม่ได้แจ้งผู้ดูแลระบบ ${code}`;
+}
+
 export async function predictImage(file: File): Promise<PredictResponse> {
   const form = new FormData();
   form.append("image", file);
 
-  const res = await fetch(`${API_BASE}/api/inspection/predict`, {
-    method: "POST",
-    body: form,
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || "Prediction failed");
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/inspection/predict`, {
+      method: "POST",
+      body: form,
+    });
+  } catch {
+    throw new Error("ส่งภาพไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ต/สัญญาณ แล้วลองใหม่");
   }
+
+  if (!res.ok) throw new Error(await predictErrorMessage(res));
 
   return res.json();
 }
