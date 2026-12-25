@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-08-16
+Last updated: 2026-12-25
 
 <!-- ของสด: งานถึงไหน คิวอะไรต่อ ติดคำถามอะไร — โหลดเข้า context ทุก session ผ่าน
      CLAUDE.md import · อัปเดตผ่าน /ugt-handoff ตอนจบทุก work chunk (แม้พรุ่งนี้จะ
@@ -11,34 +11,19 @@ Last updated: 2026-08-16
 
 ## In progress
 
-- **Jenkins job `ugt-metal-inspection-dev` กำลังรันจริงแล้ว** (branch `develop`
-  มีอยู่แล้ว, job สร้างแล้ว) — กำลังไล่แก้ DooD bug ทีละจุดที่ pipeline แดง
-  (3 จุดแล้ว: AI lint stage, `ai-service` models volume relative path, และ
-  **`/srv/appdata` ใช้ไม่ได้เลยเพราะ server `docker02` ลง Docker ผ่าน snap —
-  ย้ายไป `/home/docker02/appdata` แทนแล้ว** — ดู Done + `troubleshooting.md`)
-  — รอ push แล้วดูว่าผ่าน Deploy stage หรือติดจุดอื่นอีก **กติกาที่ตั้งไว้แล้ว:
-  bind mount ทุกจุดต้องเป็น absolute path บน host จริง ห้าม relative — และบน
-  server `docker02` โดยเฉพาะ ต้องใช้ `/home/docker02/appdata` ไม่ใช่
-  `/srv/appdata`** (ดู architecture.md § Deviations)
+- ไม่มีงานค้างใน code — dev รัน `develop` (`ed75a71`, dev #10 ผ่านทุก stage 2026-12-25) · **prod ยังรัน `8c5d7b1` (prod #6)** เพราะ prod #8 (`91db4bf`, `next` 16.5.3) ไม่ผ่าน Quality Gate 2026-12-21 จึงไม่ได้ deploy
 
 ## Next
 
-- Push commit ที่แก้แล้ว (Jenkinsfile, docker-compose ×2, admin-handoff.md —
-  ย้าย path เป็น `/home/docker02/appdata`) ไป `develop` → ดู pipeline รันต่อ
-  ถ้าเจอ error ใหม่ เปิด `troubleshooting.md` ก่อน
-- **เกิดขึ้นจริงแล้ว: Deploy fail "`ai-dev` is unhealthy" เพราะ `models/` ว่าง**
-  → ต้องเอาไฟล์โมเดล (`.pt`) ไปวางที่
-  `/home/docker02/appdata/ugt-metal-inspection-dev/models/box_lock_model.pt`
-  หรือชั่วคราว: เพิ่ม `AI_MOCK=true` ใน credential `env-ugt-metal-inspection-dev`
-  (compose รับ override `${AI_MOCK:-false}` แล้ว) — ดู `troubleshooting.md`
+- ลองบน dev: ถ่ายภาพตรวจ + บันทึก 1 รายการ แล้วดูรายการและรูปใน `/records` (DB dev มี 0 รายการ จึงยังไม่เคยเห็นหน้านี้ตอนมีข้อมูล)
+- แล้ว merge `develop` → `main` เพื่อขึ้น prod (overrides `effect`/`deepmerge-ts` และ `NOTIFY_FROM` มีเฉพาะใน `develop`) — ใช้ merge commit ไม่ใช่ squash ไม่งั้นสอง branch จะแยกกันอีก
+- เช็คว่า ai-service ของ dev/prod ใช้โมเดลจริงหรือ `AI_MOCK` (`GET /health` ของ ai-service ตอบ `mock`) — ยังไม่ได้เช็ค
 - (ทางเลือก, แก้ที่ต้นเหตุจริง) ถอด snap docker บน `docker02` ติดตั้ง `docker-ce`
   ใหม่ — จะได้เลิกผูก deploy path กับ user account เฉพาะเจาะจง กลับไปใช้
   `/srv/appdata` มาตรฐานองค์กรได้
 - ส่ง `docs/admin-handoff.md` ให้ทีม admin/DevOps ยืนยันส่วนที่เหลือ: ไม่ชน port
   ระบบอื่น, `UGT_MetalInspection`/`_DEV` สร้างจริงบน SQL Server แล้ว,
   `proxy-network` มีอยู่แล้ว, IP เครื่องที่รัน compose (สำหรับ nginx)
-- ทำ job `ugt-metal-inspection` (prod, ชี้ `*/main`) ให้เสร็จด้วยถ้ายังไม่ได้ทำ
-  (ตอนนี้เห็นแค่ job dev รันอยู่)
 - (ทางเลือก) เพิ่ม pytest ให้ `ai-service` — ตอนนี้ไม่มี test suite เลย มีแค่ ruff lint
 
 ## Open Questions
@@ -47,6 +32,15 @@ Last updated: 2026-08-16
 
 ## Done (newest first — keep only ~10; older history lives in git and board.md)
 
+- 2026-12-25 หน้า `/records` บน dev ขึ้น "Failed to fetch inspections" (เรียก `/api/inspection` ไม่มี
+  basePath → 404) เพราะ `develop` ขาด `978a9a9` ที่แก้ใน `main` ไปแล้ว → นำ `main` เข้า `develop`
+  (PR #4, `ed75a71`) · ทดสอบบน dev: เรียก API ได้ 200
+- 2026-12-25 อัปเดต dependency ที่มีช่องโหว่ (PR #3, `f167be7`): `next` 16.5.3 · `axios` 1.23.0 ·
+  `proxy-addr` 2.0.8 · overrides `effect`, `deepmerge-ts` · Prisma คง 6.19.3 — `npm audit` = 0,
+  dev #8 เคยไม่ผ่าน Quality Gate (87 issue ใหม่) dev #9 ผ่าน
+- 2026-12-24 เมลแจ้งผล build ใช้ `NOTIFY_FROM` แทน `SMTP_FROM` (PR #2, `Jenkinsfile`)
+- 2026-12-21 บน `main`: basePath หน้า URL ของ API/รูป (`frontend/lib/api.ts`) · ข้อความ error ตอนตรวจภาพ
+  ชัดขึ้นและเก็บรูปที่ถ่ายไว้ (`AngleCapture.tsx`) — ขึ้น prod แล้ว (#6)
 - 2026-08-16 แก้ pipeline แดงจริง 3 จุดต่อเนื่องที่ job `ugt-metal-inspection-dev`
   ทั้งหมดเกี่ยวกับ Docker-outside-of-Docker (Jenkins รันใน container คุยกับ
   Docker daemon ของ host ผ่าน `docker.sock`): (1) AI lint stage ใช้ `docker
