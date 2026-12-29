@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25
+Last updated: 2026-12-29
 
 <!-- ของสด: งานถึงไหน คิวอะไรต่อ ติดคำถามอะไร — โหลดเข้า context ทุก session ผ่าน
      CLAUDE.md import · อัปเดตผ่าน /ugt-handoff ตอนจบทุก work chunk (แม้พรุ่งนี้จะ
@@ -11,12 +11,12 @@ Last updated: 2026-12-25
 
 ## In progress
 
-- ไม่มีงานค้างใน code — dev รัน `develop` (`ed75a71`, dev #10 ผ่านทุก stage 2026-12-25) · **prod ยังรัน `8c5d7b1` (prod #6)** เพราะ prod #8 (`91db4bf`, `next` 16.5.3) ไม่ผ่าน Quality Gate 2026-12-21 จึงไม่ได้ deploy
+- ไม่มีงานค้างใน code — prod รัน `main` (`6e92f76`, prod #9 ผ่านทุก stage 2026-12-25) เท่ากับ `develop`
 
 ## Next
 
-- ลองบน dev: ถ่ายภาพตรวจ + บันทึก 1 รายการ แล้วดูรายการและรูปใน `/records` (DB dev มี 0 รายการ จึงยังไม่เคยเห็นหน้านี้ตอนมีข้อมูล)
-- แล้ว merge `develop` → `main` เพื่อขึ้น prod (overrides `effect`/`deepmerge-ts` และ `NOTIFY_FROM` มีเฉพาะใน `develop`) — ใช้ merge commit ไม่ใช่ squash ไม่งั้นสอง branch จะแยกกันอีก
+- ครั้งแรกที่มีคนบันทึกผลตรวจจริง ให้ดูว่ารายการและรูปขึ้นใน `/records` — 2026-12-25 DB ของ dev และ prod มี 0 รายการ จึงยังไม่มีรายการไหนยืนยันการบันทึกหลังอัปเดต dependency
+- release `develop` → `main` ใช้ merge commit ไม่ใช่ squash ไม่งั้นสอง branch จะแยกกันอีก
 - เช็คว่า ai-service ของ dev/prod ใช้โมเดลจริงหรือ `AI_MOCK` (`GET /health` ของ ai-service ตอบ `mock`) — ยังไม่ได้เช็ค
 - (ทางเลือก, แก้ที่ต้นเหตุจริง) ถอด snap docker บน `docker02` ติดตั้ง `docker-ce`
   ใหม่ — จะได้เลิกผูก deploy path กับ user account เฉพาะเจาะจง กลับไปใช้
@@ -32,6 +32,8 @@ Last updated: 2026-12-25
 
 ## Done (newest first — keep only ~10; older history lives in git and board.md)
 
+- 2026-12-25 ขึ้น prod (PR #6, `6e92f76`, prod #9): 3 รายการถัดไปด้านล่าง — Quality Gate และ OWASP ผ่าน
+  · หน้า `/records` บน prod เปิดได้ (0 รายการ)
 - 2026-12-25 หน้า `/records` บน dev ขึ้น "Failed to fetch inspections" (เรียก `/api/inspection` ไม่มี
   basePath → 404) เพราะ `develop` ขาด `978a9a9` ที่แก้ใน `main` ไปแล้ว → นำ `main` เข้า `develop`
   (PR #4, `ed75a71`) · ทดสอบบน dev: เรียก API ได้ 200
